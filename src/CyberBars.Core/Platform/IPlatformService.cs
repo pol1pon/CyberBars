@@ -30,6 +30,8 @@ public interface IShellLauncher
     string? ResolveAppShortcut(string path);
     bool IsSupportedAppPath(string path);
     bool IsSharedFolder(string path);
+    bool IsAutoStartEnabled();
+    bool SetAutoStart(bool enabled, string? executablePath = null);
 }
 
 public interface IElevatedCoreBridge : IDisposable

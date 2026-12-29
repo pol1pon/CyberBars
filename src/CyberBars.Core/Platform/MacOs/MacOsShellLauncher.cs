@@ -113,6 +113,74 @@ public sealed partial class MacOsShellLauncher : IShellLauncher
                || dir.Equals(Path.Combine(home, "Downloads"), StringComparison.OrdinalIgnoreCase);
     }
 
+    private const string LaunchAgentLabel = "com.cyberbars.launcher";
+
+    private static string LaunchAgentPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "LaunchAgents", $"{LaunchAgentLabel}.plist");
+
+    public bool IsAutoStartEnabled()
+        => OperatingSystem.IsMacOS() && File.Exists(LaunchAgentPath);
+
+    public bool SetAutoStart(bool enabled, string? executablePath = null)
+    {
+        if (!OperatingSystem.IsMacOS()) return false;
+        try
+        {
+            var plistPath = LaunchAgentPath;
+            if (!enabled)
+            {
+                if (File.Exists(plistPath))
+                    File.Delete(plistPath);
+                return true;
+            }
+
+            var exe = !string.IsNullOrWhiteSpace(executablePath) ? executablePath : Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exe)) return false;
+
+            var dir = Path.GetDirectoryName(plistPath);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+
+            File.WriteAllText(plistPath, BuildLaunchAgentPlist(exe));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static string BuildLaunchAgentPlist(string executablePath)
+    {
+        var clean = executablePath.TrimEnd('/', '\\');
+        var appIdx = clean.IndexOf(".app/", StringComparison.OrdinalIgnoreCase);
+        var bundlePath = appIdx > 0
+            ? clean[..(appIdx + 4)]
+            : (clean.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? clean : null);
+
+        var escapedTarget = System.Security.SecurityElement.Escape(bundlePath ?? clean) ?? clean;
+        var argsXml = bundlePath != null
+            ? $"    <string>/usr/bin/open</string>\n    <string>-a</string>\n    <string>{escapedTarget}</string>"
+            : $"    <string>{escapedTarget}</string>";
+
+        return $"""
+                <?xml version="1.0" encoding="UTF-8"?>
+                <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+                <plist version="1.0">
+                <dict>
+                  <key>Label</key>
+                  <string>{LaunchAgentLabel}</string>
+                  <key>ProgramArguments</key>
+                  <array>
+                {argsXml}
+                  </array>
+                  <key>RunAtLoad</key>
+                  <true/>
+                </dict>
+                </plist>
+                """;
+    }
+
     [GeneratedRegex(@"<key>\s*CFBundleExecutable\s*</key>\s*<string>\s*([^<]+?)\s*</string>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex BundleExecRegex();
 }

@@ -52,4 +52,79 @@ public sealed class WindowsShellLauncher : IShellLauncher
                || dir.Equals(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), StringComparison.OrdinalIgnoreCase)
                || dir.Equals(Environment.GetFolderPath(Environment.SpecialFolder.System), StringComparison.OrdinalIgnoreCase);
     }
+
+    private const string RunRegKey = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunValueName = "CyberBars";
+
+    public bool IsAutoStartEnabled()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo
+            {
+                FileName = "reg.exe",
+                ArgumentList = { "query", RunRegKey, "/v", RunValueName },
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+            if (proc == null) return false;
+            proc.WaitForExit(3000);
+            return proc.ExitCode == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public bool SetAutoStart(bool enabled, string? executablePath = null)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "reg.exe",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+
+            if (enabled)
+            {
+                var exe = !string.IsNullOrWhiteSpace(executablePath) ? executablePath : Environment.ProcessPath;
+                if (string.IsNullOrWhiteSpace(exe)) return false;
+                psi.ArgumentList.Add("add");
+                psi.ArgumentList.Add(RunRegKey);
+                psi.ArgumentList.Add("/v");
+                psi.ArgumentList.Add(RunValueName);
+                psi.ArgumentList.Add("/t");
+                psi.ArgumentList.Add("REG_SZ");
+                psi.ArgumentList.Add("/d");
+                psi.ArgumentList.Add($"\"{exe}\"");
+                psi.ArgumentList.Add("/f");
+            }
+            else
+            {
+                psi.ArgumentList.Add("delete");
+                psi.ArgumentList.Add(RunRegKey);
+                psi.ArgumentList.Add("/v");
+                psi.ArgumentList.Add(RunValueName);
+                psi.ArgumentList.Add("/f");
+            }
+
+            using var proc = Process.Start(psi);
+            if (proc == null) return false;
+            proc.WaitForExit(3000);
+            return proc.ExitCode == 0 || (!enabled && !IsAutoStartEnabled());
+        }
+        catch
+        {
+            return false;
+        }
+    }
 }

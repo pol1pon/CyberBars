@@ -473,6 +473,16 @@ public sealed class CoreTests
         Assert.False(UpdateCheckService.IsNewerVersion(winInfo.ParsedVersion, new Version(2, 0, 0)));
     }
 
+    [Fact]
+    public void MacOsShellLauncher_BuildsValidLaunchAgentPlistForAppBundle()
+    {
+        var plist = MacOsShellLauncher.BuildLaunchAgentPlist("/Applications/CyberBars.app/Contents/MacOS/CyberBars");
+        Assert.Contains("com.cyberbars.launcher", plist);
+        Assert.Contains("/usr/bin/open", plist);
+        Assert.Contains("/Applications/CyberBars.app", plist);
+        Assert.Contains("<true/>", plist);
+    }
+
     private sealed class MissingBinaryPathProvider(string dir) : IPathProvider
     {
         public string DataDirectory => dir;

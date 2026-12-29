@@ -231,6 +231,7 @@
 
             <!-- Tab 4: Settings -->
             <StackPanel x:Name="PageSettings" Spacing="12" IsVisible="False">
+              <CheckBox x:Name="ChkAutoStart" Classes="cyber" Content="Запускать CyberBars автоматически при входе в систему" IsChecked="False" IsCheckedChanged="OnAutoStartChanged" />
               <CheckBox x:Name="ChkMinToTray" Classes="cyber" Content="Сворачивать в системный трей при закрытии" IsChecked="True" IsCheckedChanged="OnMinToTrayChanged" />
               <CheckBox x:Name="ChkAutoPing" Classes="cyber" Content="Проверять пинг автоматически после подключения" IsChecked="True" IsCheckedChanged="OnAutoPingChanged" />
 

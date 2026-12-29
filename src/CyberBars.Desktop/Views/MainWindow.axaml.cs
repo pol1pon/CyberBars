@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private bool _confirmingClose;
     private bool _maskSubUrl = true;
     private bool _suppressServerSelection;
+    private bool _suppressAutoStartEvent;
     private double _trafficRatio;
     private UpdateReleaseInfo? _availableUpdate;
 
@@ -248,6 +249,9 @@ public partial class MainWindow : Window
     {
         TxtSubUrl.Text = _config.SubscriptionUrl;
         UpdateSubUrlMaskState();
+        _suppressAutoStartEvent = true;
+        try { ChkAutoStart.IsChecked = !_isDemoMode && _platform.Shell.IsAutoStartEnabled(); }
+        finally { _suppressAutoStartEvent = false; }
         ChkMinToTray.IsChecked = _config.MinimizeToTray;
         ChkAutoPing.IsChecked = _config.AutoPingOnConnect;
         ChkKillOnDisconnect.IsChecked = _config.KillAppsOnDisconnect;
@@ -1207,6 +1211,23 @@ public partial class MainWindow : Window
     }
 
     private void OnKillOnDisconnectChanged(object? sender, RoutedEventArgs e) { _config.KillAppsOnDisconnect = ChkKillOnDisconnect.IsChecked == true; SaveConfig(); }
+    private void OnAutoStartChanged(object? sender, RoutedEventArgs e)
+    {
+        if (_suppressAutoStartEvent || _isDemoMode) return;
+        var enabled = ChkAutoStart.IsChecked == true;
+        var ok = _platform.Shell.SetAutoStart(enabled);
+        if (ok)
+        {
+            AppendLog($"[cyberbars] Автозапуск при входе в систему: {(enabled ? "включён" : "отключён")}.");
+        }
+        else
+        {
+            _suppressAutoStartEvent = true;
+            try { ChkAutoStart.IsChecked = !enabled; }
+            finally { _suppressAutoStartEvent = false; }
+            AppendLog("[cyberbars] Не удалось изменить настройку автозапуска.");
+        }
+    }
     private void OnMinToTrayChanged(object? sender, RoutedEventArgs e) { _config.MinimizeToTray = ChkMinToTray.IsChecked == true; SaveConfig(); }
     private void OnAutoPingChanged(object? sender, RoutedEventArgs e) { _config.AutoPingOnConnect = ChkAutoPing.IsChecked == true; SaveConfig(); }
     private void OnRefreshProcsClick(object? sender, RoutedEventArgs e) => RefreshActiveProcesses();

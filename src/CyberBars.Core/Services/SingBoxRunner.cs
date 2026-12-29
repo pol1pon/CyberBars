@@ -417,25 +417,31 @@ public sealed partial class SingBoxRunner : IDisposable
     public void TerminateLaunchedApps()
         => _platform.Supervisor.TerminateAll();
 
+    private static readonly HashSet<string> ProtectedSelfProcessNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CyberBars", "CyberBars.Desktop", "sing-box", "xray"
+    };
+
     public bool IsAppRunning(AppEntry app)
     {
         if (string.IsNullOrWhiteSpace(app.ExePath))
             return false;
 
+        if (_platform.IsMacOs)
+            return FindMacOsMatchingPids(app).Count > 0;
+
         var cleanPath = app.ExePath.TrimEnd('/', '\\');
         var resolved = _platform.Shell.ResolveAppShortcut(cleanPath) ?? cleanPath;
         var targetName = Path.GetFileNameWithoutExtension(resolved);
-        if (string.IsNullOrWhiteSpace(targetName))
+        if (string.IsNullOrWhiteSpace(targetName) || ProtectedSelfProcessNames.Contains(targetName))
             return false;
 
-        var targetFolder = cleanPath.EndsWith(".app", StringComparison.OrdinalIgnoreCase)
-            ? cleanPath + "/"
-            : (Path.GetDirectoryName(resolved) is { Length: > 0 } d
-                ? d.TrimEnd('/', '\\') + Path.DirectorySeparatorChar
-                : string.Empty);
+        var targetFolder = Path.GetDirectoryName(resolved) is { Length: > 0 } d && !_platform.Shell.IsSharedFolder(resolved)
+            ? d.TrimEnd('/', '\\') + Path.DirectorySeparatorChar
+            : string.Empty;
 
-        var isFolderMatch = app.MatchMode == AppMatchMode.Folder ||
-                            cleanPath.EndsWith(".app", StringComparison.OrdinalIgnoreCase);
+        var isFolderMatch = app.MatchMode == AppMatchMode.Folder && !string.IsNullOrEmpty(targetFolder);
+        var currentPid = Environment.ProcessId;
 
         Process[] candidates;
         try
@@ -452,7 +458,7 @@ public sealed partial class SingBoxRunner : IDisposable
         {
             try
             {
-                if (found || proc.HasExited) continue;
+                if (found || proc.Id == currentPid || proc.HasExited) continue;
 
                 if (app.MatchMode == AppMatchMode.Name)
                 {
@@ -465,13 +471,12 @@ public sealed partial class SingBoxRunner : IDisposable
 
                 if (!string.IsNullOrWhiteSpace(modPath))
                 {
-                    found = isFolderMatch && !string.IsNullOrEmpty(targetFolder)
+                    found = isFolderMatch
                         ? modPath.StartsWith(targetFolder, StringComparison.OrdinalIgnoreCase)
                         : modPath.Equals(resolved, StringComparison.OrdinalIgnoreCase);
                 }
                 else
                 {
-                    // Fallback when OS denies MainModule access (elevated or macOS sandboxed)
                     found = true;
                 }
             }
@@ -487,13 +492,17 @@ public sealed partial class SingBoxRunner : IDisposable
 
     public int CloseApp(AppEntry app)
     {
+        if (_platform.IsMacOs)
+            return CloseMacOsApp(app);
+
         var matches = FindMatchingProcesses(app);
         var closed = 0;
+        var currentPid = Environment.ProcessId;
         foreach (var proc in matches)
         {
             try
             {
-                if (!proc.HasExited)
+                if (proc.Id != currentPid && !proc.HasExited)
                 {
                     proc.Kill(entireProcessTree: true);
                     closed++;
@@ -512,6 +521,128 @@ public sealed partial class SingBoxRunner : IDisposable
         return closed;
     }
 
+    private int CloseMacOsApp(AppEntry app)
+    {
+        var cleanPath = app.ExePath.TrimEnd('/', '\\');
+        var pids = FindMacOsMatchingPids(app);
+        if (pids.Count == 0)
+            return 0;
+
+        // First ask macOS .app bundle to quit cleanly via AppleScript (never touches CyberBars).
+        if (cleanPath.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var escaped = cleanPath.Replace("\\", "\\\\").Replace("\"", "\\\"");
+                using var osa = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "osascript",
+                    ArgumentList = { "-e", $"tell application \"{escaped}\" to quit" },
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                });
+                osa?.WaitForExit(1500);
+            }
+            catch { }
+        }
+
+        // Wait briefly for graceful quit, then SIGTERM any remaining matched PIDs (strictly excluding self).
+        Thread.Sleep(250);
+        var remaining = FindMacOsMatchingPids(app);
+        var currentPid = Environment.ProcessId;
+        var closed = Math.Max(0, pids.Count - remaining.Count);
+
+        foreach (var pid in remaining)
+        {
+            if (pid <= 1 || pid == currentPid) continue;
+            try
+            {
+                using var p = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "kill",
+                    ArgumentList = { "-TERM", pid.ToString() },
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                });
+                p?.WaitForExit(1000);
+                closed++;
+            }
+            catch { }
+        }
+
+        if (closed > 0)
+            LogReceived?.Invoke($"[launcher] Закрыто приложение: {app.Name} (процессов: {closed})");
+
+        return closed;
+    }
+
+    private List<int> FindMacOsMatchingPids(AppEntry app)
+    {
+        var pids = new List<int>();
+        if (string.IsNullOrWhiteSpace(app.ExePath))
+            return pids;
+
+        var cleanPath = app.ExePath.TrimEnd('/', '\\');
+        var resolved = _platform.Shell.ResolveAppShortcut(cleanPath) ?? cleanPath;
+        var isAppBundle = cleanPath.EndsWith(".app", StringComparison.OrdinalIgnoreCase);
+        var bundlePrefix = isAppBundle ? cleanPath + "/" : string.Empty;
+        var targetName = Path.GetFileName(resolved);
+        var currentPid = Environment.ProcessId;
+
+        if (!isAppBundle && (string.IsNullOrWhiteSpace(targetName) || ProtectedSelfProcessNames.Contains(Path.GetFileNameWithoutExtension(targetName))))
+            return pids;
+
+        try
+        {
+            using var ps = Process.Start(new ProcessStartInfo
+            {
+                FileName = "ps",
+                ArgumentList = { "-axo", "pid=,comm=" },
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+            if (ps == null) return pids;
+
+            var output = ps.StandardOutput.ReadToEnd();
+            ps.WaitForExit(2000);
+
+            foreach (var rawLine in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var line = rawLine.Trim();
+                var spaceIdx = line.IndexOf(' ');
+                if (spaceIdx <= 0) continue;
+
+                if (!int.TryParse(line[..spaceIdx].Trim(), out var pid)) continue;
+                if (pid <= 1 || pid == currentPid) continue;
+
+                var comm = line[(spaceIdx + 1)..].Trim();
+                if (string.IsNullOrEmpty(comm)) continue;
+
+                // Never match CyberBars itself or VPN cores.
+                var commBase = Path.GetFileNameWithoutExtension(comm);
+                if (ProtectedSelfProcessNames.Contains(commBase) ||
+                    comm.Contains("/CyberBars.app/", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var isMatch = isAppBundle
+                    ? comm.StartsWith(bundlePrefix, StringComparison.OrdinalIgnoreCase)
+                    : (app.MatchMode == AppMatchMode.Name
+                        ? Path.GetFileName(comm).Equals(targetName, StringComparison.OrdinalIgnoreCase)
+                        : comm.Equals(resolved, StringComparison.OrdinalIgnoreCase));
+
+                if (isMatch)
+                    pids.Add(pid);
+            }
+        }
+        catch { }
+
+        return pids;
+    }
+
     private List<Process> FindMatchingProcesses(AppEntry app)
     {
         var matched = new List<Process>();
@@ -521,25 +652,25 @@ public sealed partial class SingBoxRunner : IDisposable
         var cleanPath = app.ExePath.TrimEnd('/', '\\');
         var resolved = _platform.Shell.ResolveAppShortcut(cleanPath) ?? cleanPath;
         var targetName = Path.GetFileNameWithoutExtension(resolved);
-        var targetFolder = cleanPath.EndsWith(".app", StringComparison.OrdinalIgnoreCase)
-            ? cleanPath + "/"
-            : (Path.GetDirectoryName(resolved) is { Length: > 0 } d
-                ? d.TrimEnd('/', '\\') + Path.DirectorySeparatorChar
-                : string.Empty);
+        if (string.IsNullOrWhiteSpace(targetName) || ProtectedSelfProcessNames.Contains(targetName))
+            return matched;
 
-        var isFolderMatch = app.MatchMode == AppMatchMode.Folder ||
-                            cleanPath.EndsWith(".app", StringComparison.OrdinalIgnoreCase);
+        var targetFolder = Path.GetDirectoryName(resolved) is { Length: > 0 } d && !_platform.Shell.IsSharedFolder(resolved)
+            ? d.TrimEnd('/', '\\') + Path.DirectorySeparatorChar
+            : string.Empty;
+
+        var isFolderMatch = app.MatchMode == AppMatchMode.Folder && !string.IsNullOrEmpty(targetFolder);
+        var currentPid = Environment.ProcessId;
 
         try
         {
             Process[] candidates;
-            if (!string.IsNullOrWhiteSpace(targetName) && (app.MatchMode == AppMatchMode.Name || app.MatchMode == AppMatchMode.Path))
+            if (app.MatchMode == AppMatchMode.Name || app.MatchMode == AppMatchMode.Path || !isFolderMatch)
             {
                 candidates = Process.GetProcessesByName(targetName);
             }
             else
             {
-                // For Folder mode, check by main name first; if none found or we want all child helpers inside folder, scan all.
                 candidates = Process.GetProcesses();
             }
 
@@ -548,7 +679,8 @@ public sealed partial class SingBoxRunner : IDisposable
                 var keep = false;
                 try
                 {
-                    if (proc.HasExited) { proc.Dispose(); continue; }
+                    if (proc.Id == currentPid || proc.HasExited) { proc.Dispose(); continue; }
+                    if (ProtectedSelfProcessNames.Contains(proc.ProcessName)) { proc.Dispose(); continue; }
 
                     if (app.MatchMode == AppMatchMode.Name)
                     {
@@ -561,15 +693,13 @@ public sealed partial class SingBoxRunner : IDisposable
 
                         if (!string.IsNullOrWhiteSpace(modPath))
                         {
-                            if (isFolderMatch && !string.IsNullOrEmpty(targetFolder))
+                            if (isFolderMatch)
                                 keep = modPath.StartsWith(targetFolder, StringComparison.OrdinalIgnoreCase);
                             else
                                 keep = modPath.Equals(resolved, StringComparison.OrdinalIgnoreCase);
                         }
-                        else if (!string.IsNullOrWhiteSpace(targetName) &&
-                                 proc.ProcessName.Equals(targetName, StringComparison.OrdinalIgnoreCase))
+                        else if (proc.ProcessName.Equals(targetName, StringComparison.OrdinalIgnoreCase))
                         {
-                            // Fallback when OS denies MainModule access (e.g., elevated process or macOS sandboxed app)
                             keep = true;
                         }
                     }

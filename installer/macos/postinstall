@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_PATH="/Applications/CyberBars.app"
+
+if [[ -d "${APP_PATH}" ]]; then
+  # Ensure executable permissions on main app and bundled VPN cores
+  for bin in CyberBars sing-box xray; do
+    if [[ -f "${APP_PATH}/Contents/MacOS/${bin}" ]]; then
+      chmod +x "${APP_PATH}/Contents/MacOS/${bin}" || true
+    fi
+  done
+
+  # Clear quarantine attributes if present so local launch works smoothly
+  if command -v xattr >/dev/null 2>&1; then
+    xattr -cr "${APP_PATH}" 2>/dev/null || true
+  fi
+fi
+
+# Pre-create user config & log directories outside the .app bundle
+CONSOLE_USER="$(stat -f "%Su" /dev/console 2>/dev/null || true)"
+if [[ -n "${CONSOLE_USER}" && "${CONSOLE_USER}" != "root" && "${CONSOLE_USER}" != "loginwindow" ]]; then
+  USER_HOME="$(dscl . -read "/Users/${CONSOLE_USER}" NFSHomeDirectory 2>/dev/null | awk '{print $2}' || true)"
+  if [[ -n "${USER_HOME}" && -d "${USER_HOME}" ]]; then
+    mkdir -p "${USER_HOME}/Library/Application Support/CyberBars" "${USER_HOME}/Library/Logs/CyberBars" || true
+    chown -R "${CONSOLE_USER}" "${USER_HOME}/Library/Application Support/CyberBars" "${USER_HOME}/Library/Logs/CyberBars" 2>/dev/null || true
+  fi
+fi
+
+exit 0

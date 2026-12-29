@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CyberBars.Desktop.Views.AddAppWindow"
+        Width="540" Height="524"
+        CanResize="False"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        WindowStartupLocation="CenterOwner"
+        Background="Transparent"
+        ShowInTaskbar="False">
+  <Border x:Name="ModalRoot" BorderBrush="{StaticResource BrushBorderHover}" BorderThickness="1" CornerRadius="10" Background="{StaticResource BrushBgModal}">
+    <Grid RowDefinitions="36,Auto,*,58">
+      <!-- Header -->
+      <Border Grid.Row="0" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" CornerRadius="10,10,0,0" PointerPressed="OnTitleBarPointerPressed">
+        <Grid ColumnDefinitions="*,Auto" Margin="16,0,6,0">
+          <TextBlock x:Name="TxtTitle" Text="#  ДОБАВИТЬ ПРИЛОЖЕНИЕ" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="chrome" Content="×" FontSize="16" Click="OnCancelClick" ToolTip.Tip="Закрыть (Esc)" />
+        </Grid>
+      </Border>
+
+      <!-- File info card -->
+      <Border Grid.Row="1" Classes="card" Margin="16,14,16,8" Padding="14,12">
+        <Grid ColumnDefinitions="44,*" RowDefinitions="Auto,Auto">
+          <Border Grid.RowSpan="2" Width="36" Height="36" CornerRadius="6" Background="{StaticResource BrushBgHover}" BorderBrush="{StaticResource BrushBorderHover}" BorderThickness="1" VerticalAlignment="Center">
+            <TextBlock Text="&gt;_" FontFamily="{StaticResource FontMono}" FontWeight="Bold" FontSize="12" Foreground="{StaticResource BrushEmerald}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBox x:Name="TxtName" Grid.Column="1" Classes="cyber" Watermark="Название (по умолчанию: имя файла)" />
+          <TextBlock x:Name="TxtPath" Grid.Column="1" Grid.Row="1" Margin="2,6,0,0" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Border>
+
+      <!-- Filter mode & server options -->
+      <StackPanel Grid.Row="2" Margin="16,4,16,8" Spacing="8">
+        <TextBlock Text="VPN-СЕРВЕР ДЛЯ ПРИЛОЖЕНИЯ" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" Margin="2,0,0,0" />
+        <ComboBox x:Name="CmbAppServer" Classes="cyber" HorizontalAlignment="Stretch" />
+
+        <TextBlock Text="РЕЖИМ ФИЛЬТРАЦИИ ТРАФИКА (АВТООПРЕДЕЛЕНИЕ)" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" Margin="2,6,0,0" />
+
+        <Border x:Name="CardFolder" Classes="option-card" Focusable="True" CornerRadius="6" BorderThickness="1" Padding="14,10" Cursor="Hand" PointerPressed="OnSelectFolder" KeyDown="OnCardFolderKeyDown">
+          <Grid ColumnDefinitions="24,*">
+            <Ellipse x:Name="DotFolder" Width="12" Height="12" StrokeThickness="1.5" VerticalAlignment="Center" HorizontalAlignment="Left" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="TitleFolder" Text="Вся папка" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center" />
+                <Border x:Name="BadgeAutoFolder" IsVisible="False" CornerRadius="4" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
+                  <TextBlock Text="АВТО" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="Все процессы в папке приложения и подпапках. Рекомендуется для браузеров, Discord и IDE." FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border x:Name="CardPath" Classes="option-card" Focusable="True" CornerRadius="6" BorderThickness="1" Padding="14,10" Cursor="Hand" PointerPressed="OnSelectPath" KeyDown="OnCardPathKeyDown">
+          <Grid ColumnDefinitions="24,*">
+            <Ellipse x:Name="DotPath" Width="12" Height="12" StrokeThickness="1.5" VerticalAlignment="Center" HorizontalAlignment="Left" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="TitlePath" Text="По пути" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center" />
+                <Border x:Name="BadgeAutoPath" IsVisible="False" CornerRadius="4" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
+                  <TextBlock Text="АВТО" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="Только выбранный исполняемый файл. Дочерние процессы из других файлов не затрагиваются." FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border x:Name="CardName" Classes="option-card" Focusable="True" CornerRadius="6" BorderThickness="1" Padding="14,10" Cursor="Hand" PointerPressed="OnSelectName" KeyDown="OnCardNameKeyDown">
+          <Grid ColumnDefinitions="24,*">
+            <Ellipse x:Name="DotName" Width="12" Height="12" StrokeThickness="1.5" VerticalAlignment="Center" HorizontalAlignment="Left" />
+            <StackPanel Grid.Column="1" Spacing="2">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="TitleName" Text="По имени" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center" />
+                <Border x:Name="BadgeAutoName" IsVisible="False" CornerRadius="4" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
+                  <TextBlock Text="АВТО" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+              </StackPanel>
+              <TextBlock x:Name="DescName" Text="Любой процесс с этим именем независимо от папки запуска." FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- Footer -->
+      <Border Grid.Row="3" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,10,10" Padding="16,0">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Button x:Name="BtnDelete" Grid.Column="0" Classes="cyber danger" Width="116" Content="× УДАЛИТЬ" IsVisible="False" VerticalAlignment="Center" Click="OnDeleteClick" ToolTip.Tip="Удалить приложение из списка" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="8">
+            <Button x:Name="BtnCancel" Classes="cyber" Width="104" IsCancel="True" Content="ОТМЕНА" Click="OnCancelClick" ToolTip.Tip="Отмена (Esc)" />
+            <Button x:Name="BtnConfirm" Classes="cyber primary" Width="126" IsDefault="True" Content="ДОБАВИТЬ" Click="OnConfirmClick" ToolTip.Tip="Сохранить (Enter)" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

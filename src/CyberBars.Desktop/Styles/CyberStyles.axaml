@@ -1,0 +1,217 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Base Text -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{StaticResource BrushBgMain}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontSans}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <!-- Card -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource BrushBgCard}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
+    <Setter Property="Padding" Value="16,14" />
+  </Style>
+
+  <!-- Framed Data Container -->
+  <Style Selector="Border.frame">
+    <Setter Property="Background" Value="{StaticResource BrushBgInput}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+  </Style>
+
+  <!-- Buttons: uniform 32px height, crisp centering -->
+  <Style Selector="Button.cyber">
+    <Setter Property="Height" Value="{StaticResource ControlHeight}" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="{StaticResource BrushBgInput}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+  </Style>
+  <Style Selector="Button.cyber:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushBgHover}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorderHover}" />
+  </Style>
+  <Style Selector="Button.cyber:pressed /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.88" />
+  </Style>
+  <Style Selector="Button.cyber:disabled /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.72" />
+    <Setter Property="Background" Value="{StaticResource BrushBgCard}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="Foreground" Value="#8B949E" />
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.70" />
+    <Setter Property="Background" Value="#14352A" />
+    <Setter Property="BorderBrush" Value="#1F5C47" />
+    <Setter Property="Foreground" Value="#7CE0BE" />
+  </Style>
+  <Style Selector="Button.danger:disabled /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.72" />
+    <Setter Property="Background" Value="#25161A" />
+    <Setter Property="BorderBrush" Value="#5C2A30" />
+    <Setter Property="Foreground" Value="#E08B8B" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource BrushEmeraldDark}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushEmerald}" />
+    <Setter Property="Foreground" Value="#06100C" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushEmerald}" />
+    <Setter Property="Foreground" Value="#06100C" />
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{StaticResource BrushDangerTint}" />
+    <Setter Property="BorderBrush" Value="#88EF4444" />
+    <Setter Property="Foreground" Value="{StaticResource BrushDanger}" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#34EF4444" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushDanger}" />
+  </Style>
+
+  <Style Selector="Button.outline">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Background" Value="{StaticResource BrushEmeraldTint}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushEmeraldDark}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushEmerald}" />
+  </Style>
+  <Style Selector="Button.outline:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#2D00E599" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushEmerald}" />
+  </Style>
+
+  <Style Selector="Button.chrome">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="31" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.chrome:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrushBgHover}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+  </Style>
+  <Style Selector="Button.chrome.close">
+    <Setter Property="CornerRadius" Value="0,7,0,0" />
+  </Style>
+  <Style Selector="Button.chrome.close:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#D9363E" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- TextBox -->
+  <Style Selector="TextBox.cyber">
+    <Setter Property="Height" Value="{StaticResource ControlHeight}" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+    <Setter Property="Background" Value="{StaticResource BrushBgInput}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    <Setter Property="CaretBrush" Value="{StaticResource BrushEmerald}" />
+    <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <Style Selector="TextBox.cyber:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{StaticResource BrushEmeraldDark}" />
+    <Setter Property="Background" Value="{StaticResource BrushBgInput}" />
+  </Style>
+
+  <!-- ComboBox -->
+  <Style Selector="ComboBox.cyber">
+    <Setter Property="Height" Value="{StaticResource ControlHeight}" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+    <Setter Property="Background" Value="{StaticResource BrushBgInput}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox.cyber:pointerover /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorderHover}" />
+  </Style>
+
+  <!-- Tab button: sleek flat underline tabs inside card header -->
+  <Style Selector="Button.tab">
+    <Setter Property="Height" Value="42" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextMuted}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.tab:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#0E151D" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+  </Style>
+  <Style Selector="Button.tab.active">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushEmerald}" />
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+  </Style>
+  <Style Selector="Button.tab.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- CheckBox -->
+  <Style Selector="CheckBox.cyber">
+    <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <!-- Modal Option Card focus ring -->
+  <Style Selector="Border.option-card:focus">
+    <Setter Property="BorderBrush" Value="{StaticResource BrushEmerald}" />
+  </Style>
+
+  <!-- Dark Slim ScrollBar -->
+  <Style Selector="ScrollBar:vertical">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ScrollBar /template/ Thumb">
+    <Setter Property="Background" Value="#253242" />
+    <Setter Property="CornerRadius" Value="4" />
+  </Style>
+  <Style Selector="ScrollBar:pointerover /template/ Thumb">
+    <Setter Property="Background" Value="#3A4B61" />
+  </Style>
+</Styles>

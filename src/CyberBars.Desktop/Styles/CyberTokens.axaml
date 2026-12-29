@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Colors: Dark Cyber-Minimalism (WCAG AA+ contrast) -->
+  <Color x:Key="ColorBgMain">#0B0F14</Color>
+  <Color x:Key="ColorBgDot">#18202B</Color>
+  <Color x:Key="ColorBgChrome">#090C10</Color>
+  <Color x:Key="ColorBgCard">#11161D</Color>
+  <Color x:Key="ColorBgInput">#0D1218</Color>
+  <Color x:Key="ColorBgHover">#171F2A</Color>
+  <Color x:Key="ColorBgModal">#0E131A</Color>
+  <Color x:Key="ColorModalOverlay">#B305080D</Color>
+  <Color x:Key="ColorBorder">#1E2732</Color>
+  <Color x:Key="ColorBorderHover">#2D3A4B</Color>
+  <Color x:Key="ColorEmerald">#00E599</Color>
+  <Color x:Key="ColorEmeraldDark">#10B981</Color>
+  <Color x:Key="ColorEmeraldTint">#1A00E599</Color>
+  <Color x:Key="ColorDanger">#EF4444</Color>
+  <Color x:Key="ColorDangerTint">#1FEF4444</Color>
+  <Color x:Key="ColorWarning">#F59E0B</Color>
+  <Color x:Key="ColorTextPrimary">#F3F4F6</Color>
+  <Color x:Key="ColorTextSecondary">#9AA5B1</Color>
+  <Color x:Key="ColorTextMuted">#768390</Color>
+
+  <!-- Brushes -->
+  <SolidColorBrush x:Key="BrushBgMain" Color="{StaticResource ColorBgMain}" />
+  <DrawingBrush x:Key="BrushBgDotMatrix" TileMode="Tile" Stretch="None" AlignmentX="Left" AlignmentY="Top" SourceRect="0,0,16,16" DestinationRect="0,0,16,16">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <GeometryDrawing Brush="#0B0F14">
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="0,0,16,16" />
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#18202B">
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="0,0,2,2" />
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+  <SolidColorBrush x:Key="BrushBgChrome" Color="{StaticResource ColorBgChrome}" />
+  <SolidColorBrush x:Key="BrushBgCard" Color="{StaticResource ColorBgCard}" />
+  <SolidColorBrush x:Key="BrushBgInput" Color="{StaticResource ColorBgInput}" />
+  <SolidColorBrush x:Key="BrushBgHover" Color="{StaticResource ColorBgHover}" />
+  <SolidColorBrush x:Key="BrushBgModal" Color="{StaticResource ColorBgModal}" />
+  <SolidColorBrush x:Key="BrushModalOverlay" Color="{StaticResource ColorModalOverlay}" />
+  <SolidColorBrush x:Key="BrushBorder" Color="{StaticResource ColorBorder}" />
+  <SolidColorBrush x:Key="BrushBorderHover" Color="{StaticResource ColorBorderHover}" />
+  <SolidColorBrush x:Key="BrushEmerald" Color="{StaticResource ColorEmerald}" />
+  <SolidColorBrush x:Key="BrushEmeraldDark" Color="{StaticResource ColorEmeraldDark}" />
+  <SolidColorBrush x:Key="BrushEmeraldTint" Color="{StaticResource ColorEmeraldTint}" />
+  <SolidColorBrush x:Key="BrushDanger" Color="{StaticResource ColorDanger}" />
+  <SolidColorBrush x:Key="BrushDangerTint" Color="{StaticResource ColorDangerTint}" />
+  <SolidColorBrush x:Key="BrushWarning" Color="{StaticResource ColorWarning}" />
+  <SolidColorBrush x:Key="BrushTextPrimary" Color="{StaticResource ColorTextPrimary}" />
+  <SolidColorBrush x:Key="BrushTextSecondary" Color="{StaticResource ColorTextSecondary}" />
+  <SolidColorBrush x:Key="BrushTextMuted" Color="{StaticResource ColorTextMuted}" />
+
+  <!-- Cross-platform Fonts -->
+  <FontFamily x:Key="FontSans">Inter, Segoe UI, SF Pro Text, Helvetica Neue, Arial, Segoe UI Emoji, Apple Color Emoji</FontFamily>
+  <FontFamily x:Key="FontMono">JetBrains Mono, Cascadia Mono, SF Mono, Menlo, Consolas, monospace</FontFamily>
+
+  <!-- Geometry Tokens (4px/8px grid) -->
+  <CornerRadius x:Key="RadiusCard">10</CornerRadius>
+  <CornerRadius x:Key="RadiusControl">6</CornerRadius>
+  <CornerRadius x:Key="RadiusBadge">4</CornerRadius>
+  <x:Double x:Key="ControlHeight">32</x:Double>
+</ResourceDictionary>

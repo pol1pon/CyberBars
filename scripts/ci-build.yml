@@ -1,0 +1,81 @@
+name: Build CyberBars
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+          - os: macos-latest
+            rid: osx-x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Verify no System.Windows.Forms references
+        shell: bash
+        run: |
+          if grep -rn "System\.Windows\.Forms" src/; then
+            echo "ERROR: Forbidden System.Windows.Forms reference found in src/"
+            exit 1
+          fi
+          echo "OK: No System.Windows.Forms references in src/"
+
+      - name: Restore & Test
+        run: dotnet test CyberBars.sln -c Release
+
+      - name: Build Windows & Installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build-windows.ps1 -Runtime ${{ matrix.rid }} -Version 1.0.0
+
+      - name: Verify Windows Output & Installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = "publish/${{ matrix.rid }}/CyberBars.exe"
+          $setup = "publish/installers/CyberBars-Setup-1.0.0-${{ matrix.rid }}.exe"
+          if (-not (Test-Path $exe)) { throw "Missing $exe" }
+          if (-not (Test-Path $setup)) { throw "Missing $setup" }
+          Write-Host "Verified: $exe and $setup"
+
+      - name: Build macOS Bundle, DMG & PKG
+        if: runner.os == 'macOS'
+        run: |
+          chmod +x ./scripts/build-macos.sh ./installer/macos/postinstall
+          ./scripts/build-macos.sh ${{ matrix.rid }} 1.0.0
+
+      - name: Verify macOS Bundle & Installers
+        if: runner.os == 'macOS'
+        run: |
+          APP="publish/${{ matrix.rid }}/CyberBars.app"
+          test -x "${APP}/Contents/MacOS/CyberBars"
+          test -f "${APP}/Contents/Info.plist"
+          test -d "${APP}/Contents/Resources"
+          test -f "publish/installers/CyberBars-1.0.0-${{ matrix.rid }}.dmg"
+          test -f "publish/installers/CyberBars-1.0.0-${{ matrix.rid }}.pkg"
+          echo "Verified macOS bundle, .dmg, and .pkg installers"
+
+      - name: Upload Portable & Installer Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyberbars-${{ matrix.rid }}
+          path: |
+            publish/${{ matrix.rid }}
+            publish/installers

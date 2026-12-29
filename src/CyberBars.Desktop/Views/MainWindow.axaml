@@ -1,0 +1,262 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:CyberBars.Desktop.Controls"
+        x:Class="CyberBars.Desktop.Views.MainWindow"
+        Title="CyberBars"
+        Width="960" Height="740"
+        MinWidth="860" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        DragDrop.AllowDrop="True">
+  <Border x:Name="WindowOuterBorder" CornerRadius="8" ClipToBounds="True" Background="{StaticResource BrushBgDotMatrix}">
+    <Grid>
+      <Grid RowDefinitions="34,78,Auto,*,30">
+        <!-- A. Custom Title Bar -->
+        <Border x:Name="TitleBarBorder" Grid.Row="0" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" CornerRadius="8,8,0,0" PointerPressed="OnTitleBarPointerPressed">
+          <Grid x:Name="TitleBarGrid" ColumnDefinitions="Auto,*,Auto" Margin="14,0,0,0">
+            <!-- macOS traffic-light buttons (visible only on macOS) -->
+            <StackPanel x:Name="PanelMacButtons" Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0" IsVisible="False">
+              <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#FF5F56" BorderThickness="0" Click="OnCloseClick" Cursor="Hand" ToolTip.Tip="Закрыть" />
+              <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#FFBD2E" BorderThickness="0" Click="OnMinimizeClick" Cursor="Hand" ToolTip.Tip="Свернуть" />
+              <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#27C93F" BorderThickness="0" Click="OnMaximizeClick" Cursor="Hand" ToolTip.Tip="Развернуть" />
+            </StackPanel>
+            <TextBlock x:Name="TxtTitleBar" Grid.Column="1" Text="#  cyberbars" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+            <StackPanel x:Name="PanelWinButtons" Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Stretch">
+              <Button Classes="chrome" Click="OnMinimizeClick" ToolTip.Tip="Свернуть">
+                <Path Width="10" Height="10" Data="M 0,5 L 10,5" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.2" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Button>
+              <Button x:Name="BtnMaximize" Classes="chrome" Click="OnMaximizeClick" ToolTip.Tip="Развернуть">
+                <Path x:Name="IconMaximize" Width="10" Height="10" Data="M 0.6,0.6 L 9.4,0.6 L 9.4,9.4 L 0.6,9.4 Z" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.2" Fill="Transparent" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Button>
+              <Button Classes="chrome close" Click="OnCloseClick" ToolTip.Tip="Закрыть">
+                <Path Width="10" Height="10" Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.25" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+      <!-- B. Header -->
+      <Grid Grid.Row="1" ColumnDefinitions="88,*" Margin="16,2,16,2">
+        <ctrl:AsciiLogoControl x:Name="LogoControl" VerticalAlignment="Center" HorizontalAlignment="Left" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+          <TextBlock Text="CYBERBARS" FontSize="21" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+          <TextBlock Text="Split-tunnel VPN launcher" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
+        </StackPanel>
+      </Grid>
+
+      <!-- C. Subscription & Connection Card -->
+      <Border Grid.Row="2" Classes="card" Padding="16,12" Margin="16,0,16,8">
+        <StackPanel Spacing="9">
+          <!-- Section header -->
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="ПОДПИСКА И ПОДКЛЮЧЕНИЕ" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+            <ctrl:DitherDividerControl />
+          </StackPanel>
+
+          <!-- URL row with live green cipher masking toggle -->
+          <Grid ColumnDefinitions="*,8,36,8,132">
+            <Grid>
+              <TextBox x:Name="TxtSubUrl" Classes="cyber" Watermark="https://example.com/sub/..." GotFocus="OnSubUrlGotFocus" LostFocus="OnSubUrlLostFocus" />
+              <Border x:Name="SubCipherContainer" CornerRadius="{StaticResource RadiusControl}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" ClipToBounds="True" IsVisible="False" PointerPressed="OnSubCipherClicked" ToolTip.Tip="Ссылка скрыта шифром · Нажмите, чтобы редактировать">
+                <ctrl:CipherMaskControl x:Name="SubCipherMask" />
+              </Border>
+            </Grid>
+            <Button x:Name="BtnToggleSubMask" Grid.Column="2" Classes="cyber" HorizontalAlignment="Stretch" Padding="0" FontSize="13" Content="◈" Foreground="{StaticResource BrushEmerald}" Click="OnToggleSubMaskClick" ToolTip.Tip="Скрыть / показать ссылку подписки" />
+            <Button x:Name="BtnRefresh" Grid.Column="4" Classes="cyber" HorizontalAlignment="Stretch" Content="↻ ОБНОВИТЬ" Click="OnRefreshSubscriptionClick" ToolTip.Tip="Обновить список серверов" />
+          </Grid>
+
+          <!-- Traffic stats + badges -->
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="TxtTrafficStats" Text="Подписка не загружена" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtBadgeExpire" Text="[ДО: —]" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" />
+              <TextBlock x:Name="TxtBadgeServers" Text="[СЕРВЕРОВ: 0]" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" />
+              <TextBlock x:Name="TxtBadgeSubStatus" Text="[НЕТ ДАННЫХ]" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Progress bar -->
+          <Border x:Name="TrafficBarTrack" Height="6" CornerRadius="3" Background="{StaticResource BrushBgInput}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" ClipToBounds="True">
+            <Border x:Name="TrafficBarFill" HorizontalAlignment="Left" Width="0" CornerRadius="2">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#10B981" Offset="0" />
+                  <GradientStop Color="#00E599" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+          </Border>
+
+          <!-- Server & connect row -->
+          <Grid ColumnDefinitions="*,8,112,8,136,12,190">
+            <ComboBox x:Name="CmbServers" Classes="cyber" HorizontalAlignment="Stretch" PlaceholderText="Выберите сервер..." SelectionChanged="OnServerSelectionChanged" />
+            <Button x:Name="BtnPing" Grid.Column="2" Classes="cyber" HorizontalAlignment="Stretch" Content="⚡ ПИНГ" Click="OnPingClick" ToolTip.Tip="Проверить задержку (при подключённом VPN — внутри туннеля)" />
+            <Button x:Name="BtnConnect" Grid.Column="4" Classes="cyber primary" HorizontalAlignment="Stretch" Content="ПОДКЛЮЧИТЬ" Click="OnConnectClick" />
+            <StackPanel Grid.Column="6" VerticalAlignment="Center" Spacing="2">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource BrushDanger}" VerticalAlignment="Center" />
+                <TextBlock x:Name="TxtStatus" Text="ОТКЛЮЧЕНО" FontFamily="{StaticResource FontMono}" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource BrushDanger}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock x:Name="TxtVersion" Text="sing-box: проверка..." FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- D + E. Unified Tabbed Workspace Card -->
+      <Border Grid.Row="3" Background="{StaticResource BrushBgCard}" CornerRadius="10" Margin="16,4,16,8">
+        <Grid>
+          <Grid RowDefinitions="44,*">
+            <!-- Clean flat tab bar + contextual primary action -->
+            <Border Grid.Row="0" Background="{StaticResource BrushBgInput}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" CornerRadius="10,10,0,0" Padding="14,0">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Stretch">
+                <Button x:Name="TabApps" Classes="tab active" Click="OnTabAppsClick">
+                  <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <TextBlock Text="⊞  Приложения" VerticalAlignment="Center" />
+                    <Border CornerRadius="9" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
+                      <TextBlock x:Name="TxtAppsCount" Text="0" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                    </Border>
+                  </StackPanel>
+                </Button>
+                <Button x:Name="TabLogs" Classes="tab" Content="⌘  Логи" Click="OnTabLogsClick" />
+                <Button x:Name="TabSecurity" Classes="tab" Content="◈  Защита" Click="OnTabSecurityClick" />
+                <Button x:Name="TabSettings" Classes="tab" Content="⚙  Настройки" Click="OnTabSettingsClick" />
+              </StackPanel>
+
+              <Button x:Name="BtnAddApp" Grid.Column="1" Classes="cyber primary" Height="28" Padding="12,0" FontSize="10.5" Content="+ ДОБАВИТЬ" Click="OnAddAppClick" VerticalAlignment="Center" ToolTip.Tip="Выбрать приложение для запуска через VPN" />
+            </Grid>
+          </Border>
+
+          <!-- Active Tab Content -->
+          <Grid Grid.Row="1" Margin="14,12">
+            <!-- Tab 1: Applications (whole area is active Drag & Drop) -->
+            <Border x:Name="PageApps" Background="Transparent" DragDrop.AllowDrop="True">
+              <Grid>
+                <Grid x:Name="AppsListPanel" RowDefinitions="Auto,*,Auto">
+                  <!-- Crisp column labels -->
+                  <Grid Grid.Row="0" ColumnDefinitions="38,140,*,186,118" Margin="12,0,12,8">
+                    <TextBlock Grid.Column="1" Text="ПРИЛОЖЕНИЕ" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock Grid.Column="2" Text="ПУТЬ К ФАЙЛУ" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock Grid.Column="3" Text="VPN-СЕРВЕР" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBlock Grid.Column="4" Text="ЗАПУСК" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" />
+                  </Grid>
+
+                  <!-- Scrollable card rows -->
+                  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="AppsRowsContainer" Spacing="6" />
+                  </ScrollViewer>
+
+                  <!-- Subtle drop-zone footer inside block -->
+                  <Border Grid.Row="2" Margin="0,10,0,0" CornerRadius="8" Background="{StaticResource BrushBgInput}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="12,8">
+                    <TextBlock x:Name="TxtTableHint" Text="+ Перетащите .exe или ярлык (.lnk) в любую область списка  ·  Клик по приложению — настройка и удаление" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </Border>
+                </Grid>
+
+                <!-- Empty state -->
+                <Border x:Name="EmptyStatePanel" CornerRadius="8" Background="{StaticResource BrushBgInput}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" IsVisible="False">
+                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="24">
+                    <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource BrushBgCard}" BorderBrush="{StaticResource BrushBorderHover}" BorderThickness="1" HorizontalAlignment="Center">
+                      <TextBlock Text="+" FontFamily="{StaticResource FontMono}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0" />
+                    </Border>
+                    <TextBlock Text="[ СПИСОК ПРИЛОЖЕНИЙ ПУСТ ]" FontFamily="{StaticResource FontMono}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="TxtEmptyHint" Text="Перетащите .exe или ярлык (.lnk) прямо сюда или нажмите «+ ДОБАВИТЬ»." FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushTextMuted}" HorizontalAlignment="Center" TextAlignment="Center" Padding="6,0" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Active Drag & Drop overlay -->
+                <Border x:Name="DragOverlay" Background="#E0081412" BorderBrush="{StaticResource BrushEmerald}" BorderThickness="2" CornerRadius="8" IsVisible="False" IsHitTestVisible="False">
+                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="+ ОТПУСТИТЕ, ЧТОБЫ ДОБАВИТЬ" FontFamily="{StaticResource FontMono}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="TxtDragOverlaySub" Text="Режим фильтрации определится автоматически" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+
+            <!-- Tab 2: Logs -->
+            <Grid x:Name="PageLogs" RowDefinitions="Auto,*" IsVisible="False">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="cyber" Width="112" Content="ОЧИСТИТЬ" Click="OnClearLogsClick" />
+                <Button x:Name="BtnCopyLogs" Classes="cyber" Width="140" Content="КОПИРОВАТЬ" Click="OnCopyLogsClick" />
+              </StackPanel>
+
+              <Border Grid.Row="1" Margin="0,10,0,0" Classes="frame" Padding="10,8">
+                <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                  <TextBlock x:Name="TxtLogs" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
+                </ScrollViewer>
+              </Border>
+            </Grid>
+
+            <!-- Tab 3: Security / Kill Switch -->
+            <Grid x:Name="PageSecurity" RowDefinitions="Auto,Auto,*" IsVisible="False">
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border CornerRadius="6" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="10,4">
+                  <TextBlock x:Name="TxtKillMechanism" Text="✓ Kill Switch" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+                <Border CornerRadius="6" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="10,4">
+                  <TextBlock Text="✓ DNS Leak Protection" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+                <Border CornerRadius="6" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="10,4">
+                  <TextBlock Text="✓ IPv6 Block" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+                <Border x:Name="BadgeFirewallBlock" CornerRadius="6" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="10,4">
+                  <TextBlock Text="✓ Firewall Block (вне VPN)" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="{StaticResource BrushEmerald}" />
+                </Border>
+              </StackPanel>
+
+              <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,8,Auto,8,Auto">
+                <CheckBox x:Name="ChkKillOnDisconnect" Classes="cyber" Content="Завершать приложения при отключении VPN" IsChecked="True" IsCheckedChanged="OnKillOnDisconnectChanged" />
+                <Button x:Name="BtnRefreshProcs" Grid.Column="2" Classes="cyber" Width="120" Content="↻ ОБНОВИТЬ" Click="OnRefreshProcsClick" />
+                <Button x:Name="BtnKillAllProcs" Grid.Column="4" Classes="cyber danger" Width="156" Content="■ ЗАВЕРШИТЬ ВСЕ" Click="OnKillAllProcsClick" />
+              </Grid>
+
+              <Border Grid.Row="2" Margin="0,10,0,0" Classes="frame" Padding="10,8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <StackPanel x:Name="ActiveProcsPanel" Spacing="4" />
+                </ScrollViewer>
+              </Border>
+            </Grid>
+
+            <!-- Tab 4: Settings -->
+            <StackPanel x:Name="PageSettings" Spacing="12" IsVisible="False">
+              <CheckBox x:Name="ChkMinToTray" Classes="cyber" Content="Сворачивать в системный трей при закрытии" IsChecked="True" IsCheckedChanged="OnMinToTrayChanged" />
+              <CheckBox x:Name="ChkAutoPing" Classes="cyber" Content="Проверять пинг автоматически после подключения" IsChecked="True" IsCheckedChanged="OnAutoPingChanged" />
+
+              <Border Classes="frame" Padding="12,10" Margin="0,2,0,2">
+                <TextBlock x:Name="TxtPaths" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" LineHeight="20" TextWrapping="Wrap" />
+              </Border>
+
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Classes="cyber" Width="156" Content="ОТКРЫТЬ ПАПКУ" Click="OnOpenFolderClick" />
+                <Button Classes="cyber" Width="188" Content="ОТКРЫТЬ CONFIG.JSON" Click="OnOpenConfigClick" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          </Grid>
+          <!-- Crisp uninterrupted outer border drawn on top of card content -->
+          <Border BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="10" IsHitTestVisible="False" />
+        </Grid>
+      </Border>
+
+      <!-- F. Compact Footer -->
+      <Border x:Name="FooterBorder" Grid.Row="4" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,8,8" Padding="16,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Split Tunneling · Kill Switch активен" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+          <TextBlock x:Name="TxtShortcutsHint" Grid.Column="1" Text="Ctrl+1–4 · Ctrl+R" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Crisp uninterrupted window frame overlay -->
+    <Border x:Name="WindowFrameOverlay" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False" ZIndex="50" />
+
+    <!-- Modal backdrop dimming overlay -->
+    <Border x:Name="ModalBackdrop" Background="{StaticResource BrushModalOverlay}" IsVisible="False" ZIndex="100" />
+    <!-- Modal preview host (used by automated screenshot QA suite) -->
+    <ContentControl x:Name="ModalPreviewHost" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" ZIndex="101" />
+    </Grid>
+  </Border>
+</Window>

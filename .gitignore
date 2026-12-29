@@ -1,0 +1,32 @@
+# Build outputs
+bin/
+obj/
+.avalonia-build-tasks/
+publish/
+backups/
+ui_audit/
+qa_screenshots/
+TestResults/
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DS_Store
+Thumbs.db
+
+# Runtime configs & secrets (never commit user subscriptions or active configs)
+config.json
+sing-box-active.json
+xray-active*.json
+firewall-state.json
+logs/
+
+# Large core binaries & installers (distributed via GitHub Releases)
+sing-box.exe
+xray.exe
+*.dmg
+*.tar.gz
+*.pkg

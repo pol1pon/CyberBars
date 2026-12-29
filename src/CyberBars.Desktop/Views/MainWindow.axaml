@@ -12,7 +12,7 @@
         DragDrop.AllowDrop="True">
   <Border x:Name="WindowOuterBorder" CornerRadius="8" ClipToBounds="True" Background="{StaticResource BrushBgDotMatrix}">
     <Grid>
-      <Grid RowDefinitions="34,78,Auto,Auto,*,30">
+      <Grid RowDefinitions="34,78,Auto,*,30">
         <!-- A. Custom Title Bar -->
         <Border x:Name="TitleBarBorder" Grid.Row="0" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" CornerRadius="8,8,0,0" PointerPressed="OnTitleBarPointerPressed">
           <Grid x:Name="TitleBarGrid" ColumnDefinitions="Auto,*,Auto" Margin="14,0,0,0">
@@ -22,7 +22,16 @@
               <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#FFBD2E" BorderThickness="0" Click="OnMinimizeClick" Cursor="Hand" ToolTip.Tip="Свернуть" />
               <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#27C93F" BorderThickness="0" Click="OnMaximizeClick" Cursor="Hand" ToolTip.Tip="Развернуть" />
             </StackPanel>
-            <TextBlock x:Name="TxtTitleBar" Grid.Column="1" Text="#  cyberbars" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtTitleBar" Text="#  cyberbars" FontFamily="{StaticResource FontMono}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" />
+              <!-- Compact GitHub release update pill (hidden unless a newer version exists) -->
+              <Button x:Name="UpdateBanner" IsVisible="False" Height="20" Padding="8,0" CornerRadius="10" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Click="OnDownloadUpdateClick" Cursor="Hand" VerticalAlignment="Center" ToolTip.Tip="Доступна новая версия CyberBars — нажмите, чтобы скачать с GitHub">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <Ellipse Width="5" Height="5" Fill="{StaticResource BrushEmerald}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="TxtUpdateMessage" Text="UPDATE v1.0.1" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
             <StackPanel x:Name="PanelWinButtons" Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Stretch">
               <Button Classes="chrome" Click="OnMinimizeClick" ToolTip.Tip="Свернуть">
                 <Path Width="10" Height="10" Data="M 0,5 L 10,5" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.2" VerticalAlignment="Center" HorizontalAlignment="Center" />
@@ -46,20 +55,8 @@
         </StackPanel>
       </Grid>
 
-      <!-- B2. New GitHub Release Banner (hidden unless a newer version is available) -->
-      <Border x:Name="UpdateBanner" Grid.Row="2" IsVisible="False" Margin="16,0,16,8" Padding="12,8" CornerRadius="8" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1">
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-          <Border Grid.Column="0" CornerRadius="4" Background="{StaticResource BrushEmerald}" Padding="7,2" VerticalAlignment="Center" Margin="0,0,10,0">
-            <TextBlock Text="UPDATE" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="#06120D" />
-          </Border>
-          <TextBlock x:Name="TxtUpdateMessage" Grid.Column="1" Text="Доступна новая версия CyberBars" FontSize="12" FontWeight="Medium" Foreground="{StaticResource BrushTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          <Button x:Name="BtnDownloadUpdate" Grid.Column="2" Classes="cyber primary" Height="26" Padding="14,0" FontSize="10.5" Content="СКАЧАТЬ" Click="OnDownloadUpdateClick" VerticalAlignment="Center" Margin="10,0,6,0" ToolTip.Tip="Открыть страницу релиза на GitHub" />
-          <Button Grid.Column="3" Classes="chrome" Width="26" Height="26" Content="×" FontSize="14" Click="OnDismissUpdateClick" VerticalAlignment="Center" ToolTip.Tip="Скрыть уведомление" />
-        </Grid>
-      </Border>
-
       <!-- C. Subscription & Connection Card -->
-      <Border Grid.Row="3" Classes="card" Padding="16,12" Margin="16,0,16,8">
+      <Border Grid.Row="2" Classes="card" Padding="16,12" Margin="16,0,16,8">
         <StackPanel Spacing="9">
           <!-- Section header -->
           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -118,7 +115,7 @@
       </Border>
 
       <!-- D + E. Unified Tabbed Workspace Card -->
-      <Border Grid.Row="4" Background="{StaticResource BrushBgCard}" CornerRadius="10" Margin="16,4,16,8">
+      <Border Grid.Row="3" Background="{StaticResource BrushBgCard}" CornerRadius="10" Margin="16,4,16,8">
         <Grid>
           <Grid RowDefinitions="44,*">
             <!-- Clean flat tab bar + contextual primary action -->
@@ -254,7 +251,7 @@
       </Border>
 
       <!-- F. Compact Footer -->
-      <Border x:Name="FooterBorder" Grid.Row="5" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,8,8" Padding="16,0">
+      <Border x:Name="FooterBorder" Grid.Row="4" Background="{StaticResource BrushBgChrome}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" CornerRadius="0,0,8,8" Padding="16,0">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Text="Split Tunneling · Kill Switch активен" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
           <TextBlock x:Name="TxtShortcutsHint" Grid.Column="1" Text="Ctrl+1–4 · Ctrl+R" FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" Margin="12,0,0,0" />

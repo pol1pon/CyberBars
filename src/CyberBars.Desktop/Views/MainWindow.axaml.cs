@@ -630,6 +630,8 @@ public partial class MainWindow : Window
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.Source is Visual v && (v is Button || v.FindAncestorOfType<Button>() != null))
+            return;
         if (e.ClickCount == 2)
         {
             ToggleMaximize();
@@ -1242,7 +1244,8 @@ public partial class MainWindow : Window
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _availableUpdate = update;
-                TxtUpdateMessage.Text = $"Доступна новая версия CyberBars {update.TagName} (текущая: v{UpdateCheckService.FormatVersion(currentVersion)})";
+                TxtUpdateMessage.Text = $"UPDATE {update.TagName}";
+                ToolTip.SetTip(UpdateBanner, $"Доступна новая версия CyberBars {update.TagName} (текущая: v{UpdateCheckService.FormatVersion(currentVersion)}) — нажмите, чтобы скачать");
                 UpdateBanner.IsVisible = true;
                 AppendLog($"[cyberbars] Доступно обновление: {update.TagName} — {update.HtmlUrl}");
             });
@@ -1601,7 +1604,7 @@ public partial class MainWindow : Window
     internal void ApplyUpdateBannerForQa()
     {
         ApplyDemoStateForQa();
-        TxtUpdateMessage.Text = "Доступна новая версия CyberBars v1.1.0 (текущая: v1.0.0)";
+        TxtUpdateMessage.Text = "UPDATE v1.1.0";
         UpdateBanner.IsVisible = true;
     }
 

@@ -53,13 +53,20 @@ internal static class QaSuiteRunner
         window.SwitchTab(0);
         var sampleEntry = new AppEntry
         {
-            Name = "Antigravity",
+            Name = "Google Chrome",
             ExePath = OperatingSystem.IsMacOS()
-                ? "/Applications/Antigravity.app"
-                : @"C:\Users\User\AppData\Local\Programs\antigravity\Antigravity.exe",
-            MatchMode = AppMatchMode.Folder
+                ? "/Applications/Google Chrome.app"
+                : @"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            MatchMode = AppMatchMode.Folder,
+            ServerTag = "🇳🇱 Netherlands — Hysteria2"
         };
-        var modal = new AddAppWindow(sampleEntry);
+        var demoNodes = new List<ProxyNode>
+        {
+            new() { Tag = "🇩🇪 Germany — VLESS Reality" },
+            new() { Tag = "🇳🇱 Netherlands — Hysteria2" },
+            new() { Tag = "🇫🇮 Finland — VLESS XHTTP" }
+        };
+        var modal = new AddAppWindow(sampleEntry, demoNodes, AppMatchMode.Folder);
         var modalCard = modal.DetachCardForPreview();
         window.SetModalPreviewForQa(true, modalCard);
         await CaptureWindowAsync(window, 960, 740, Path.Combine(fullOutDir, "06_modal_add_app.png"));

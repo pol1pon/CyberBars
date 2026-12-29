@@ -1126,17 +1126,16 @@ public partial class MainWindow : Window
         for (var i = 0; i < toAdd.Count; i++)
         {
             var target = toAdd[i];
-            var autoMode = AppMatchModeDetector.Detect(target, _platform.Shell);
             var appName = Path.GetFileNameWithoutExtension(target);
 
             _config.Apps.Add(new AppEntry
             {
                 Name = appName,
                 ExePath = target,
-                MatchMode = autoMode,
+                MatchMode = AppMatchMode.Folder,
                 ServerTag = string.Empty
             });
-            AppendLog($"[cyberbars] Добавлено: {appName} ({AppMatchModeDetector.DescribeReason(autoMode)})");
+            AppendLog($"[cyberbars] Добавлено: {appName} (режим: Вся папка)");
             SaveConfig();
         }
 
@@ -1161,8 +1160,7 @@ public partial class MainWindow : Window
         if (index < 0 || index >= _config.Apps.Count) return;
         _selectedAppIndex = index;
         var app = _config.Apps[index];
-        var autoMode = AppMatchModeDetector.Detect(app.ExePath, _platform.Shell);
-        var dlg = new AddAppWindow(app, _config.CachedNodes, autoMode);
+        var dlg = new AddAppWindow(app, _config.CachedNodes, AppMatchMode.Folder);
         await ShowModalWithBackdropAsync(dlg);
 
         if (dlg.ResultAction == AppModalAction.Save)
@@ -1446,8 +1444,14 @@ public partial class MainWindow : Window
         _trafficRatio = 0.155;
         UpdateTrafficBarWidth();
 
-        CmbServers.ItemsSource = new[] { "Germany — VLESS Reality", "Netherlands — Hysteria2", "Finland — VLESS XHTTP" };
-        CmbServers.SelectedIndex = 0;
+        var demoNodes = new List<ProxyNode>
+        {
+            new() { Tag = "🇩🇪 Germany — VLESS Reality", Protocol = "vless", Server = "1.2.3.4", Port = 443 },
+            new() { Tag = "🇳🇱 Netherlands — Hysteria2", Protocol = "hysteria2", Server = "5.6.7.8", Port = 443 },
+            new() { Tag = "🇫🇮 Finland — VLESS XHTTP", Protocol = "vless", Server = "9.10.11.12", Port = 443 }
+        };
+        _config.CachedNodes = demoNodes;
+        PopulateServers(demoNodes, demoNodes[0].Tag);
         BtnPing.Content = "⚡ 42 мс";
         BtnPing.Foreground = (IBrush)this.FindResource("BrushEmerald")!;
         UpdateStatusUi(VpnState.Connected);
@@ -1456,17 +1460,19 @@ public partial class MainWindow : Window
 
         _config.Apps = _platform.IsMacOs
             ? [
-                new AppEntry { Name = "Google Chrome", ExePath = "/Applications/Google Chrome.app", MatchMode = AppMatchMode.Folder },
-                new AppEntry { Name = "Discord", ExePath = "/Applications/Discord.app", MatchMode = AppMatchMode.Name },
-                new AppEntry { Name = "Telegram", ExePath = "/Applications/Telegram.app", MatchMode = AppMatchMode.Path }
+                new AppEntry { Name = "Google Chrome", ExePath = "/Applications/Google Chrome.app", MatchMode = AppMatchMode.Folder, ServerTag = string.Empty },
+                new AppEntry { Name = "Discord", ExePath = "/Applications/Discord.app", MatchMode = AppMatchMode.Folder, ServerTag = "🇳🇱 Netherlands — Hysteria2" },
+                new AppEntry { Name = "Telegram", ExePath = "/Applications/Telegram.app", MatchMode = AppMatchMode.Folder, ServerTag = "🇫🇮 Finland — VLESS XHTTP" }
             ]
             : [
-                new AppEntry { Name = "Google Chrome", ExePath = @"C:\Program Files\Google\Chrome\Application\chrome.exe", MatchMode = AppMatchMode.Folder },
-                new AppEntry { Name = "Discord", ExePath = @"C:\Program Files\Discord\Discord.exe", MatchMode = AppMatchMode.Name },
-                new AppEntry { Name = "Telegram", ExePath = @"C:\Program Files\Telegram Desktop\Telegram.exe", MatchMode = AppMatchMode.Path }
+                new AppEntry { Name = "Google Chrome", ExePath = @"C:\Program Files\Google\Chrome\Application\chrome.exe", MatchMode = AppMatchMode.Folder, ServerTag = string.Empty },
+                new AppEntry { Name = "Discord", ExePath = @"C:\Users\User\AppData\Local\Discord\Discord.exe", MatchMode = AppMatchMode.Folder, ServerTag = "🇳🇱 Netherlands — Hysteria2" },
+                new AppEntry { Name = "Telegram", ExePath = @"C:\Program Files\Telegram Desktop\Telegram.exe", MatchMode = AppMatchMode.Folder, ServerTag = "🇫🇮 Finland — VLESS XHTTP" }
             ];
         _selectedAppIndex = 0;
         RefreshAppsList();
+        if (_appActionButtons.Count > 0)
+            ApplyAppActionButtonStyle(_appActionButtons[0].ActionButton, isRunning: true);
 
         _logLines.Clear();
         _logLines.Add("INFO[0001] sing-box started (v1.14.12, tun mode, dns-remote enabled)");

@@ -34,7 +34,7 @@
         <TextBlock Text="VPN-СЕРВЕР ДЛЯ ПРИЛОЖЕНИЯ" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" Margin="2,0,0,0" />
         <ComboBox x:Name="CmbAppServer" Classes="cyber" HorizontalAlignment="Stretch" />
 
-        <TextBlock Text="РЕЖИМ ФИЛЬТРАЦИИ ТРАФИКА (АВТООПРЕДЕЛЕНИЕ)" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" Margin="2,6,0,0" />
+        <TextBlock Text="РЕЖИМ ФИЛЬТРАЦИИ ТРАФИКА" FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource BrushTextMuted}" Margin="2,6,0,0" />
 
         <Border x:Name="CardFolder" Classes="option-card" Focusable="True" CornerRadius="6" BorderThickness="1" Padding="14,10" Cursor="Hand" PointerPressed="OnSelectFolder" KeyDown="OnCardFolderKeyDown">
           <Grid ColumnDefinitions="24,*">
@@ -43,7 +43,7 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Name="TitleFolder" Text="Вся папка" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center" />
                 <Border x:Name="BadgeAutoFolder" IsVisible="False" CornerRadius="4" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
-                  <TextBlock Text="АВТО" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                  <TextBlock Text="ПО УМОЛЧАНИЮ" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
                 </Border>
               </StackPanel>
               <TextBlock Text="Все процессы в папке приложения и подпапках. Рекомендуется для браузеров, Discord и IDE." FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
@@ -58,7 +58,7 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Name="TitlePath" Text="По пути" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center" />
                 <Border x:Name="BadgeAutoPath" IsVisible="False" CornerRadius="4" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
-                  <TextBlock Text="АВТО" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                  <TextBlock Text="ПО УМОЛЧАНИЮ" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
                 </Border>
               </StackPanel>
               <TextBlock Text="Только выбранный исполняемый файл. Дочерние процессы из других файлов не затрагиваются." FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />
@@ -73,7 +73,7 @@
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Name="TitleName" Text="По имени" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center" />
                 <Border x:Name="BadgeAutoName" IsVisible="False" CornerRadius="4" Background="{StaticResource BrushEmeraldTint}" BorderBrush="{StaticResource BrushEmeraldDark}" BorderThickness="1" Padding="6,1" VerticalAlignment="Center">
-                  <TextBlock Text="АВТО" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
+                  <TextBlock Text="ПО УМОЛЧАНИЮ" FontFamily="{StaticResource FontMono}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource BrushEmerald}" />
                 </Border>
               </StackPanel>
               <TextBlock x:Name="DescName" Text="Любой процесс с этим именем независимо от папки запуска." FontSize="11" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" />

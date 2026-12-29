@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     private bool _maskSubUrl = true;
     private bool _suppressServerSelection;
     private double _trafficRatio;
+    private UpdateReleaseInfo? _availableUpdate;
 
     public MainWindow()
     {
@@ -105,6 +106,7 @@ public partial class MainWindow : Window
             if (_isDemoMode) return;
             await _runner.DetectVersionAsync();
             UpdateVersionLabel();
+            _ = CheckForUpdatesAsync();
         };
 
         PropertyChanged += (_, e) =>
@@ -1228,6 +1230,50 @@ public partial class MainWindow : Window
     }
     private void OnOpenFolderClick(object? sender, RoutedEventArgs e) => _platform.Shell.OpenFolder(_platform.Paths.DataDirectory);
     private void OnOpenConfigClick(object? sender, RoutedEventArgs e) => _platform.Shell.OpenFile(_configStore.ConfigPath);
+
+    private async Task CheckForUpdatesAsync()
+    {
+        try
+        {
+            var currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 0);
+            var update = await UpdateCheckService.CheckForUpdateAsync(currentVersion, _platform.IsMacOs);
+            if (update == null || _isDemoMode) return;
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                _availableUpdate = update;
+                TxtUpdateMessage.Text = $"Доступна новая версия CyberBars {update.TagName} (текущая: v{UpdateCheckService.FormatVersion(currentVersion)})";
+                UpdateBanner.IsVisible = true;
+                AppendLog($"[cyberbars] Доступно обновление: {update.TagName} — {update.HtmlUrl}");
+            });
+        }
+        catch { }
+    }
+
+    private void OnDownloadUpdateClick(object? sender, RoutedEventArgs e)
+    {
+        var url = _availableUpdate?.HtmlUrl ?? $"https://github.com/{UpdateCheckService.DefaultOwnerRepo}/releases/latest";
+        try
+        {
+            if (_platform.IsMacOs)
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("open", url) { UseShellExecute = false });
+            }
+            else
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[cyberbars] Не удалось открыть ссылку обновления: {ex.Message}");
+        }
+    }
+
+    private void OnDismissUpdateClick(object? sender, RoutedEventArgs e)
+    {
+        UpdateBanner.IsVisible = false;
+    }
 
     private void SaveConfig()
     {

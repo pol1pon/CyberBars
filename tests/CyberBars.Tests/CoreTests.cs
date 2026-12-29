@@ -443,6 +443,36 @@ public sealed class CoreTests
         }
     }
 
+    [Fact]
+    public void UpdateCheckService_ParsesGitHubReleaseAndComparesVersions()
+    {
+        const string sampleRelease = """
+        {
+          "tag_name": "v1.2.0",
+          "html_url": "https://github.com/pol1pon/CyberBars/releases/tag/v1.2.0",
+          "draft": false,
+          "prerelease": false,
+          "assets": [
+            { "name": "CyberBars-Setup-1.2.0-win-x64.exe", "browser_download_url": "https://example.com/win.exe" },
+            { "name": "CyberBars-1.2.0-osx-arm64.tar.gz", "browser_download_url": "https://example.com/mac.tar.gz" }
+          ]
+        }
+        """;
+
+        var winInfo = UpdateCheckService.ParseReleaseJson(sampleRelease, isMacOs: false);
+        var macInfo = UpdateCheckService.ParseReleaseJson(sampleRelease, isMacOs: true);
+
+        Assert.NotNull(winInfo);
+        Assert.NotNull(macInfo);
+        Assert.Equal("v1.2.0", winInfo!.TagName);
+        Assert.Equal("https://example.com/win.exe", winInfo.DirectDownloadUrl);
+        Assert.Equal("https://example.com/mac.tar.gz", macInfo!.DirectDownloadUrl);
+
+        Assert.True(UpdateCheckService.IsNewerVersion(winInfo.ParsedVersion, new Version(1, 0, 0)));
+        Assert.False(UpdateCheckService.IsNewerVersion(winInfo.ParsedVersion, new Version(1, 2, 0)));
+        Assert.False(UpdateCheckService.IsNewerVersion(winInfo.ParsedVersion, new Version(2, 0, 0)));
+    }
+
     private sealed class MissingBinaryPathProvider(string dir) : IPathProvider
     {
         public string DataDirectory => dir;

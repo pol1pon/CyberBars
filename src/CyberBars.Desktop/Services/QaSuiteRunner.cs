@@ -86,7 +86,12 @@ internal static class QaSuiteRunner
         window.ApplyErrorStateForQa();
         await CaptureWindowAsync(window, 960, 740, Path.Combine(fullOutDir, "09_error_state.png"));
 
-        Console.WriteLine($"[qa-suite] Captured 9 screenshots to {fullOutDir}");
+        // 10: Update banner visible
+        window.ApplyUpdateBannerForQa();
+        window.SwitchTab(0);
+        await CaptureWindowAsync(window, 960, 740, Path.Combine(fullOutDir, "10_update_banner.png"));
+
+        Console.WriteLine($"[qa-suite] Captured 10 screenshots to {fullOutDir}");
         window.ForceExit();
     }
 

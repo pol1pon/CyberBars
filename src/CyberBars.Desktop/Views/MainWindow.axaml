@@ -53,7 +53,7 @@
             <TextBlock Text="UPDATE" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Bold" Foreground="#06120D" />
           </Border>
           <TextBlock x:Name="TxtUpdateMessage" Grid.Column="1" Text="Доступна новая версия CyberBars" FontSize="12" FontWeight="Medium" Foreground="{StaticResource BrushTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          <Button x:Name="BtnDownloadUpdate" Grid.Column="2" Classes="cyber primary" Height="26" Padding="12,0" FontSize="10.5" Content="СКАЧАТЬ ↗" Click="OnDownloadUpdateClick" VerticalAlignment="Center" Margin="10,0,6,0" ToolTip.Tip="Открыть страницу релиза на GitHub" />
+          <Button x:Name="BtnDownloadUpdate" Grid.Column="2" Classes="cyber primary" Height="26" Padding="14,0" FontSize="10.5" Content="СКАЧАТЬ" Click="OnDownloadUpdateClick" VerticalAlignment="Center" Margin="10,0,6,0" ToolTip.Tip="Открыть страницу релиза на GitHub" />
           <Button Grid.Column="3" Classes="chrome" Width="26" Height="26" Content="×" FontSize="14" Click="OnDismissUpdateClick" VerticalAlignment="Center" ToolTip.Tip="Скрыть уведомление" />
         </Grid>
       </Border>

@@ -1477,6 +1477,7 @@ public partial class MainWindow : Window
         _isDemoMode = true;
         SetControlsEnabledForQa(true);
         SetModalPreviewForQa(false);
+        UpdateBanner.IsVisible = false;
 
         TxtSubUrl.Text = "https://example.com:2096/sub/a1b2c3d4e5f6";
         _maskSubUrl = true;
@@ -1595,6 +1596,13 @@ public partial class MainWindow : Window
         BtnPing.IsEnabled = enabled;
         BtnConnect.IsEnabled = enabled;
         BtnAddApp.IsEnabled = enabled;
+    }
+
+    internal void ApplyUpdateBannerForQa()
+    {
+        ApplyDemoStateForQa();
+        TxtUpdateMessage.Text = "Доступна новая версия CyberBars v1.1.0 (текущая: v1.0.0)";
+        UpdateBanner.IsVisible = true;
     }
 
     internal void SetModalPreviewForQa(bool visible, Control? modalCard = null)
